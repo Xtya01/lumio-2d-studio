@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg: #07090f;
-      --panel: rgba(16, 21, 35, 0.86);
-      --panel-2: rgba(24, 31, 51, 0.74);
+      --panel: rgba(16, 21, 35, 0.88);
+      --panel-2: rgba(24, 31, 51, 0.76);
       --border: rgba(148, 163, 184, 0.16);
       --accent: #6366f1;
       --accent-2: #22d3ee;
@@ -30,19 +30,15 @@
       color: var(--text);
       padding-bottom: 84px;
     }
-    .wrap { max-width: 880px; margin: 0 auto; padding: 18px 16px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 18px;
-    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 18px 16px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-icon {
       width: 40px; height: 40px; border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: grid; place-items: center; font-size: 18px; color: #fff;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
     }
-    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
     .brand span { font-size: 12px; color: var(--muted); display: block; }
     .pill {
       display: inline-flex; align-items: center; gap: 7px;
@@ -53,115 +49,77 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
     .dot.busy { background: var(--warn); }
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
       background: var(--panel); border: 1px solid var(--border);
       padding: 6px; border-radius: 14px; margin-bottom: 18px;
-      backdrop-filter: blur(16px);
     }
     .tab-btn {
       border: 0; background: transparent; color: var(--muted);
-      padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 6px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(34, 211, 238, 0.18));
-      color: var(--text); border: 1px solid rgba(99, 102, 241, 0.42);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(34, 211, 238, 0.18));
+      color: var(--text); border: 1px solid rgba(99, 102, 241, 0.45);
     }
     .card {
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 18px; padding: 18px; margin-bottom: 16px;
-      backdrop-filter: blur(18px);
     }
     .card h2 {
       margin: 0 0 14px 0; font-size: 15px; font-weight: 700;
-      display: flex; align-items: center; gap: 8px; color: var(--text);
+      display: flex; align-items: center; gap: 8px;
     }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
     input, textarea, select {
       width: 100%; border-radius: 12px; border: 1px solid var(--border);
       background: var(--panel-2); color: var(--text);
-      padding: 11px 13px; font-size: 14px; font-family: inherit; outline: none;
+      padding: 10px 12px; font-size: 13.5px; font-family: inherit; outline: none;
     }
     input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    textarea { min-height: 82px; resize: vertical; }
+    textarea { min-height: 90px; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    /* 10 Motion Style Picker Grid */
-    .style-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 6px;
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-5 { grid-template-columns: repeat(2, 1fr); }
     }
-    @media (min-width: 680px) {
-      .style-grid { grid-template-columns: repeat(5, 1fr); }
-    }
+    .style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 6px; }
+    @media (min-width: 680px) { .style-grid { grid-template-columns: repeat(4, 1fr); } }
     .style-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 10px;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px; cursor: pointer; text-align: left;
+      display: flex; flex-direction: column; gap: 4px;
     }
     .style-card.selected {
       border-color: var(--accent-2);
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(34, 211, 238, 0.15));
-      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(34, 211, 238, 0.16));
     }
     .style-card .s-icon {
-      width: 30px; height: 30px; border-radius: 9px;
-      display: grid; place-items: center; font-size: 13px; color: #fff;
+      width: 28px; height: 28px; border-radius: 8px;
+      display: grid; place-items: center; font-size: 12px; color: #fff;
     }
     .style-card strong { font-size: 12.5px; color: var(--text); }
     .style-card small { font-size: 11px; color: var(--muted); line-height: 1.25; }
-
     .btn {
-      border: 0; border-radius: 12px; padding: 12px 16px;
-      font-size: 14px; font-weight: 600; cursor: pointer;
+      border: 0; border-radius: 12px; padding: 11px 15px;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff;
-      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
-    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff; }
     .btn-accent { background: linear-gradient(135deg, #0ea5e9, var(--accent)); color: #fff; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger {
-      background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32);
-    }
+    .btn-danger { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32); }
     .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    .scene-item {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px; margin-bottom: 10px;
-    }
-    .scene-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--accent-2);
-    }
-    .progress-bar {
-      width: 100%; height: 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.08); overflow: hidden; margin: 10px 0;
-    }
-    .progress-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.25s ease;
-    }
-    .job-card {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
-    }
+    .scene-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 12px; }
+    .scene-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--accent-2); }
+    .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s ease; }
+    .job-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .job-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-    .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase;
-    }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
     .badge.done { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
     .badge.error { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
     .badge.running { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
@@ -171,16 +129,13 @@
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #111827; border: 1px solid rgba(99, 102, 241, 0.45);
       color: #fff; padding: 11px 18px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; z-index: 99;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5); max-width: 92vw;
+      font-size: 13px; font-weight: 600; z-index: 99; max-width: 92vw;
     }
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .stat-box {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px;
-    }
+    .stat-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .stat-box small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
-    .stat-box strong { font-size: 14px; color: var(--text); }
+    .stat-box strong { font-size: 14px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -190,30 +145,83 @@
         <div class="brand-icon"><i class="fa-solid fa-film"></i></div>
         <div>
           <h1>Lumio 2D Studio</h1>
-          <span>10 Animated 2D Motion Styles</span>
+          <span>v7 Custom AI Motion + Shorts Engine</span>
         </div>
       </div>
-      <div class="pill" id="statusPill">
+      <div class="pill">
         <span class="dot" id="statusDot"></span>
         <span id="statusText">Checking...</span>
       </div>
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="create"><i class="fa-solid fa-wand-magic-sparkles"></i> Create</button>
+      <button class="tab-btn active" data-tab="motion"><i class="fa-solid fa-sparkles"></i> AI Motion</button>
+      <button class="tab-btn" data-tab="create"><i class="fa-solid fa-mobile-screen"></i> Shorts</button>
       <button class="tab-btn" data-tab="library"><i class="fa-solid fa-photo-film"></i> Library</button>
       <button class="tab-btn" data-tab="settings"><i class="fa-solid fa-sliders"></i> Settings</button>
     </nav>
 
-    <!-- CREATE TAB -->
-    <section id="tab-create">
+    <!-- TAB 1: CUSTOM AI MOTION (Prompt -> Custom Remotion SVG/React -> 1080p MP4) -->
+    <section id="tab-motion">
       <div class="card">
-        <h2><i class="fa-solid fa-pen-nib"></i> Story Prompt</h2>
+        <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Custom 2D Vector Animation (From Exact Prompt)</h2>
         <div style="margin-bottom: 12px;">
-          <label for="promptInput">Topic or Idea (Hindi / Hinglish / English)</label>
-          <textarea id="promptInput" placeholder="Example: Khatu Shyam Baba ki bhakti aur Haare Ka Sahara kahani par 4-scene devotional short..."></textarea>
+          <label for="customPromptInput">Detailed Animation Prompt (with timestamps, objects, colors & style)</label>
+          <textarea id="customPromptInput" style="min-height: 170px;" placeholder="Paste your full animation prompt here (e.g. 0-3s laptop opens, 3-6s floating AI icons pop up, 6-8s growth chart rises, 8-10s final smile)..."></textarea>
+          <div class="hint">AI writes bespoke Remotion SVG/React motion code specifically for your prompt, auto-heals any syntax issue, and renders crisp 1080p H.264 MP4 on your VPS.</div>
         </div>
-        <div class="grid-2" style="margin-bottom: 14px;">
+
+        <div class="grid-3" style="margin-bottom: 12px;">
+          <div>
+            <label for="customAspect">Aspect Ratio (1080p)</label>
+            <select id="customAspect">
+              <option value="16:9">16:9 Landscape (1920x1080)</option>
+              <option value="9:16">9:16 Vertical (1080x1920)</option>
+            </select>
+          </div>
+          <div>
+            <label for="customDuration">Duration (Seconds)</label>
+            <select id="customDuration">
+              <option value="5">5 seconds</option>
+              <option value="10" selected>10 seconds</option>
+              <option value="15">15 seconds</option>
+              <option value="20">20 seconds</option>
+              <option value="30">30 seconds</option>
+            </select>
+          </div>
+          <div>
+            <label for="customMusic">Background Music (Optional)</label>
+            <select id="customMusic"><option value="">No music (Silent)</option></select>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button class="btn btn-primary" id="renderCustomBtn" style="flex: 1;">
+            <i class="fa-solid fa-clapperboard"></i> Generate &amp; Render Custom 2D MP4
+          </button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="activeRenderCard">
+        <h2><i class="fa-solid fa-spinner fa-spin"></i> Rendering 1080p Animation</h2>
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
+          <span id="renderStage">Queued...</span>
+          <span id="renderPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="renderFill"></div></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VOICEOVER 9:16 SHORTS -->
+    <section id="tab-create" class="hidden">
+      <div class="card">
+        <h2><i class="fa-solid fa-pen-nib"></i> Voiceover Shorts Prompt</h2>
+        <div style="margin-bottom: 12px;">
+          <label for="promptInput">Topic or Story (Hindi / Hinglish / English)</label>
+          <textarea id="promptInput" placeholder="Example: Khatu Shyam Baba ki bhakti aur Haare Ka Sahara kahani..."></textarea>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 12px;">
           <div>
             <label for="langSelect">Language</label>
             <select id="langSelect">
@@ -223,40 +231,44 @@
             </select>
           </div>
           <div>
-            <label for="voiceSelect">Voiceover (Edge-TTS)</label>
+            <label for="voiceSelect">Voiceover (Uniform Lock)</label>
             <select id="voiceSelect">
-              <option value="hi-IN-MadhurNeural">Hindi Male (Madhur)</option>
-              <option value="hi-IN-SwaraNeural">Hindi Female (Swara)</option>
-              <option value="en-IN-PrabhatNeural">Indian English Male</option>
-              <option value="en-IN-NeerjaNeural">Indian English Female</option>
+              <option value="hi-IN-MadhurNeural">Hindi Male (Edge Neural)</option>
+              <option value="hi-IN-SwaraNeural">Hindi Female (Edge Neural)</option>
+              <option value="en-IN-PrabhatNeural">Indian Eng Male (Edge)</option>
+              <option value="en-IN-NeerjaNeural">Indian Eng Female (Edge)</option>
+              <option value="gtts-hi">Hindi Female (gTTS Always-On)</option>
               <option value="none">Silent (No Voice)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rateSelect">Voice Speed</label>
+            <select id="rateSelect">
+              <option value="-10%">Slow (-10%)</option>
+              <option value="+0%" selected>Normal</option>
+              <option value="+10%">Fast (+10%)</option>
+              <option value="+20%">Snappy (+20%)</option>
             </select>
           </div>
         </div>
 
-        <label for="rateSelect">Voice Speed</label>
-        <select id="rateSelect">
-          <option value="-10%">Slow</option>
-          <option value="+0%" selected>Normal</option>
-          <option value="+10%">Fast</option>
-          <option value="+20%">Very fast</option>
-        </select>
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div>
+            <label for="musicSelect">Background Music (12% Mix)</label>
+            <select id="musicSelect"><option value="">No music</option></select>
+          </div>
+          <div>
+            <label for="musicFile">Upload New MP3 BGM</label>
+            <input id="musicFile" type="file" accept=".mp3,audio/mpeg" />
+          </div>
+        </div>
 
-        <label for="countSelect">Scenes (AI script)</label>
-        <select id="countSelect">
-          <option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option>
-        </select>
-
-        <label for="musicSelect">Background Music</label>
-        <select id="musicSelect"><option value="">No music</option></select>
-        <input id="musicFile" type="file" accept=".mp3,audio/mpeg" />
-
-        <label>2D Motion Style (10 ARM64-Ready Styles)</label>
+        <label>2D Style</label>
         <div class="style-grid" id="styleGrid"></div>
 
         <div class="row-actions">
           <button class="btn btn-primary" id="genScriptBtn" style="flex: 1;">
-            <i class="fa-solid fa-sparkles"></i> Generate Script
+            <i class="fa-solid fa-sparkles"></i> Auto-Build Scenes
           </button>
           <button class="btn btn-ghost" id="addSceneBtn">
             <i class="fa-solid fa-plus"></i> Add Scene
@@ -265,50 +277,39 @@
       </div>
 
       <div class="card hidden" id="editorCard">
-        <h2><i class="fa-solid fa-layer-group"></i> Scenes & Narration</h2>
+        <h2><i class="fa-solid fa-layer-group"></i> Storyboard</h2>
         <div style="margin-bottom: 12px;">
           <label for="titleInput">Video Header Title</label>
           <input id="titleInput" type="text" placeholder="Short Title" />
         </div>
         <div id="scenesContainer"></div>
-        <label for="metaBox">YouTube description + hashtags</label>
-        <textarea id="metaBox" style="min-height:80px;"></textarea>
         <div class="row-actions">
           <button class="btn btn-accent" id="renderBtn" style="flex: 1;">
             <i class="fa-solid fa-clapperboard"></i> Render 9:16 MP4
           </button>
         </div>
       </div>
-
-      <div class="card hidden" id="activeRenderCard">
-        <h2><i class="fa-solid fa-spinner fa-spin"></i> Rendering Video</h2>
-        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
-          <span id="renderStage">Queued...</span>
-          <span id="renderPct">0%</span>
-        </div>
-        <div class="progress-bar"><div class="progress-fill" id="renderFill"></div></div>
-      </div>
     </section>
 
-    <!-- LIBRARY TAB -->
+    <!-- TAB 3: LIBRARY -->
     <section id="tab-library" class="hidden">
       <div class="card">
-        <h2><i class="fa-solid fa-photo-film"></i> Rendered Shorts</h2>
+        <h2><i class="fa-solid fa-photo-film"></i> Rendered Videos</h2>
         <div id="jobsList"><p style="color:var(--muted); font-size:13px;">Loading...</p></div>
       </div>
     </section>
 
-    <!-- SETTINGS TAB -->
+    <!-- TAB 4: SETTINGS -->
     <section id="tab-settings" class="hidden">
       <div class="card">
-        <h2><i class="fa-solid fa-key"></i> AI Script Provider</h2>
+        <h2><i class="fa-solid fa-key"></i> AI Engine Settings</h2>
         <div class="grid-2" style="margin-bottom: 12px;">
           <div>
             <label for="aiProviderSelect">Active Provider</label>
             <select id="aiProviderSelect">
-              <option value="ollama">Local Ollama (no API key)</option>
               <option value="gemini">Google Gemini (Free API Key)</option>
               <option value="groq">Groq Llama 3.3 (Free API Key)</option>
+              <option value="ollama">Local Ollama</option>
             </select>
           </div>
           <div>
@@ -352,52 +353,39 @@
 
   <script>
     const MOTION_STYLES = [
-      { id: 'papercut', name: 'Paper Cutout', desc: 'Layered craft hills & cartoon', icon: 'fa-scissors', bg: '#ea580c' },
-      { id: 'bhakti', name: 'Bhakti Temple', desc: 'Mandala halo & flickering diyas', icon: 'fa-om', bg: '#d97706' },
-      { id: 'horror', name: 'Midnight Horror', desc: 'Blood moon, fog & lightning', icon: 'fa-ghost', bg: '#e11d48' },
-      { id: 'anime', name: 'Anime Action', desc: 'Manga speedlines & bold pops', icon: 'fa-bolt', bg: '#0ea5e9' },
-      { id: 'kurzgesagt', name: 'Vector Space', desc: 'Flat vector orbits & stars', icon: 'fa-planet-ringed', bg: '#06b6d4' },
-      { id: 'whiteboard', name: 'Whiteboard', desc: 'Sketch strokes & doodle ink', icon: 'fa-pencil', bg: '#2563eb' },
-      { id: 'kinetic', name: 'Kinetic Type', desc: 'Audio bars & giant captions', icon: 'fa-wave-square', bg: '#65a30d' },
-      { id: 'retro', name: 'Retro Arcade', desc: 'Synthwave sun & neon grid', icon: 'fa-gamepad', bg: '#ec4899' },
-      { id: 'chalkboard', name: 'Chalkboard', desc: 'Classroom slate explainer', icon: 'fa-chalkboard', bg: '#15803d' },
-      { id: 'obsidian', name: 'Obsidian Neon', desc: 'Dark glass & glowing orbs', icon: 'fa-gem', bg: '#6366f1' },
+      { id: 'auto', name: 'Auto (Prompt)', desc: 'AI picks best theme', icon: 'fa-wand-magic-sparkles', bg: '#6366f1' },
+      { id: 'papercut', name: 'Paper Cutout', desc: 'Layered craft diorama', icon: 'fa-scissors', bg: '#ea580c' },
+      { id: 'bhakti', name: 'Bhakti Temple', desc: 'Mandala & glowing diyas', icon: 'fa-om', bg: '#d97706' },
+      { id: 'horror', name: 'Midnight Horror', desc: 'Dark moon & lightning', icon: 'fa-ghost', bg: '#e11d48' },
+      { id: 'anime', name: 'Anime Action', desc: 'Speedlines & bold pops', icon: 'fa-bolt', bg: '#0ea5e9' },
+      { id: 'kurzgesagt', name: 'Vector Space', desc: 'Flat vector orbits', icon: 'fa-globe', bg: '#06b6d4' },
+      { id: 'whiteboard', name: 'Whiteboard', desc: 'Grid & sketch ink', icon: 'fa-pencil', bg: '#2563eb' },
+      { id: 'kinetic', name: 'Kinetic Type', desc: 'Waveform & big text', icon: 'fa-wave-square', bg: '#65a30d' },
+      { id: 'retro', name: 'Retro Arcade', desc: 'Synthwave neon grid', icon: 'fa-gamepad', bg: '#ec4899' },
+      { id: 'chalkboard', name: 'Chalkboard', desc: 'Classroom slate', icon: 'fa-chalkboard', bg: '#15803d' },
+      { id: 'obsidian', name: 'Obsidian Neon', desc: 'Dark glass & glow', icon: 'fa-gem', bg: '#4f46e5' },
     ];
+
+    const SETTINGS_OPTS = ['village', 'temple', 'night_station', 'city', 'forest', 'home', 'space', 'office', 'sky'];
+    const CHAR_OPTS = ['devotee', 'boy', 'girl', 'elder', 'ghost', 'hero', 'astronaut', 'narrator'];
+    const EXPR_OPTS = ['happy', 'praying', 'thinking', 'sad', 'scared', 'angry'];
+    const PROP_OPTS = ['none', 'diya', 'lantern', 'heart', 'lotus', 'lightning', 'money', 'rocket', 'books', 'star'];
+    const CAM_OPTS = ['zoom_in', 'zoom_out', 'pan_left', 'pan_right', 'dramatic_shake'];
 
     const state = {
       scenes: [],
-      selectedTheme: 'papercut',
+      selectedTheme: 'auto',
+      resolvedTheme: 'papercut',
       pollTimer: null,
       pin: localStorage.getItem('lumio_studio_pin') || '',
     };
-
-    function renderStylePicker() {
-      const grid = document.getElementById('styleGrid');
-      grid.innerHTML = '';
-      MOTION_STYLES.forEach((st) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'style-card' + (state.selectedTheme === st.id ? ' selected' : '');
-        const iconClass = st.icon === 'fa-planet-ringed' ? 'fa-globe' : st.icon;
-        btn.innerHTML = `
-          <div class="s-icon" style="background:${st.bg};"><i class="fa-solid ${iconClass}"></i></div>
-          <strong>${st.name}</strong>
-          <small>${st.desc}</small>
-        `;
-        btn.addEventListener('click', () => {
-          state.selectedTheme = st.id;
-          renderStylePicker();
-        });
-        grid.appendChild(btn);
-      });
-    }
 
     function notify(msg) {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => box.classList.add('hidden'), 3600);
+      window.__toastT = setTimeout(() => box.classList.add('hidden'), 3800);
     }
 
     async function api(url, opts = {}) {
@@ -422,7 +410,7 @@
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         const target = btn.dataset.tab;
-        ['create', 'library', 'settings'].forEach((t) => {
+        ['motion', 'create', 'library', 'settings'].forEach((t) => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
         });
         if (target === 'library') loadJobs();
@@ -435,6 +423,55 @@
     }
     function escapeAttr(s) {
       return escapeHtml(s).replace(/"/g, '&quot;');
+    }
+    function optsHtml(list, current) {
+      return list.map((v) => `<option value="${v}" ${v === current ? 'selected' : ''}>${v}</option>`).join('');
+    }
+
+    // Custom AI Motion Render Button
+    document.getElementById('renderCustomBtn').addEventListener('click', async () => {
+      const promptVal = document.getElementById('customPromptInput').value.trim();
+      if (!promptVal) return notify('Paste your animation prompt first');
+      const btn = document.getElementById('renderCustomBtn');
+      btn.disabled = true;
+      try {
+        const res = await api('/api/render-custom', {
+          method: 'POST',
+          body: JSON.stringify({
+            prompt: promptVal,
+            aspect: document.getElementById('customAspect').value,
+            durationSec: Number(document.getElementById('customDuration').value) || 10,
+            music: document.getElementById('customMusic').value,
+          }),
+        });
+        notify('AI is coding & rendering your custom 2D animation...');
+        trackRender(res.job.id);
+      } catch (err) {
+        notify(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function renderStylePicker() {
+      const grid = document.getElementById('styleGrid');
+      grid.innerHTML = '';
+      MOTION_STYLES.forEach((st) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'style-card' + (state.selectedTheme === st.id ? ' selected' : '');
+        btn.innerHTML = `
+          <div class="s-icon" style="background:${st.bg};"><i class="fa-solid ${st.icon}"></i></div>
+          <strong>${st.name}</strong>
+          <small>${st.desc}</small>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedTheme = st.id;
+          if (st.id !== 'auto') state.resolvedTheme = st.id;
+          renderStylePicker();
+        });
+        grid.appendChild(btn);
+      });
     }
 
     function renderScenesEditor() {
@@ -455,10 +492,18 @@
           <div style="margin-bottom:8px;">
             <input type="text" data-field="heading" data-idx="${idx}" value="${escapeAttr(scene.heading || '')}" placeholder="Scene Heading" />
           </div>
-          <div>
-            <textarea style="min-height:64px;" data-field="caption" data-idx="${idx}" placeholder="Screen text / subtitle">${escapeHtml(scene.caption || '')}</textarea>
-            <textarea style="min-height:64px; margin-top:8px;" data-field="voiceText" data-idx="${idx}" placeholder="Awaaz ke liye text (khaali ho to upar wala bolega)">${escapeHtml(scene.voiceText || '')}</textarea>
-            <button class="btn" data-up="${idx}" ${idx === 0 ? 'disabled' : ''}>Move up</button>
+          <div style="margin-bottom:8px;">
+            <textarea style="min-height:56px;" data-field="caption" data-idx="${idx}" placeholder="On-screen caption">${escapeHtml(scene.caption || '')}</textarea>
+          </div>
+          <div style="margin-bottom:10px;">
+            <textarea style="min-height:50px;" data-field="voiceText" data-idx="${idx}" placeholder="Voiceover Devanagari text">${escapeHtml(scene.voiceText || '')}</textarea>
+          </div>
+          <div class="grid-5">
+            <div><label>Setting</label><select data-field="setting" data-idx="${idx}">${optsHtml(SETTINGS_OPTS, scene.setting || 'village')}</select></div>
+            <div><label>Character</label><select data-field="character" data-idx="${idx}">${optsHtml(CHAR_OPTS, scene.character || 'boy')}</select></div>
+            <div><label>Mood</label><select data-field="expression" data-idx="${idx}">${optsHtml(EXPR_OPTS, scene.expression || 'happy')}</select></div>
+            <div><label>Prop</label><select data-field="prop" data-idx="${idx}">${optsHtml(PROP_OPTS, scene.prop || 'none')}</select></div>
+            <div><label>Camera</label><select data-field="camera" data-idx="${idx}">${optsHtml(CAM_OPTS, scene.camera || 'zoom_in')}</select></div>
           </div>
         `;
         box.appendChild(div);
@@ -471,56 +516,44 @@
         });
       });
 
-      box.querySelectorAll('[data-up]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const i = Number(b.dataset.up);
-          [state.scenes[i - 1], state.scenes[i]] = [state.scenes[i], state.scenes[i - 1]];
-          renderScenesEditor();
-        });
-      });
-
       box.querySelectorAll('[data-field]').forEach((el) => {
-        el.addEventListener('input', () => {
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, () => {
           const i = Number(el.dataset.idx);
           state.scenes[i][el.dataset.field] = el.value;
-          if (el.dataset.field === 'caption') {
-            state.scenes[i].voiceText = '';
-            box.querySelector(`[data-field="voiceText"][data-idx="${i}"]`).value = '';
-          }
         });
       });
     }
 
     document.getElementById('addSceneBtn').addEventListener('click', () => {
-      state.scenes.push({ heading: 'New Scene', caption: '', mood: 'energetic' });
+      state.scenes.push({
+        heading: 'New Scene', caption: '', voiceText: '',
+        setting: 'village', character: 'boy', expression: 'happy', prop: 'none', camera: 'zoom_in',
+      });
       renderScenesEditor();
     });
 
     document.getElementById('genScriptBtn').addEventListener('click', async () => {
       const promptVal = document.getElementById('promptInput').value.trim();
-      if (!promptVal) return notify('Enter a topic or story idea first');
+      if (!promptVal) return notify('Enter a topic first');
       const btn = document.getElementById('genScriptBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Directing...';
       try {
         const res = await api('/api/generate-script', {
           method: 'POST',
-          body: JSON.stringify({
-            prompt: promptVal,
-            language: document.getElementById('langSelect').value,
-            sceneCount: Number(document.getElementById('countSelect').value),
-          }),
+          body: JSON.stringify({ prompt: promptVal, language: document.getElementById('langSelect').value, sceneCount: 4 }),
         });
         document.getElementById('titleInput').value = res.title || promptVal.slice(0, 32);
+        if (state.selectedTheme === 'auto' && res.recommendedTheme) state.resolvedTheme = res.recommendedTheme;
         state.scenes = Array.isArray(res.scenes) ? res.scenes : [];
-        document.getElementById('metaBox').value = [res.description, [].concat(res.hashtags || []).join(' ')].filter(Boolean).join('\n\n');
         renderScenesEditor();
-        notify(`Script ready (${res.source || 'AI'})`);
+        notify('Storyboard ready');
       } catch (err) {
         notify(err.message);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Generate Script';
+        btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Auto-Build Scenes';
       }
     });
 
@@ -529,18 +562,20 @@
       const btn = document.getElementById('renderBtn');
       btn.disabled = true;
       try {
+        const finalTheme = state.selectedTheme === 'auto' ? (state.resolvedTheme || 'papercut') : state.selectedTheme;
         const res = await api('/api/render', {
           method: 'POST',
           body: JSON.stringify({
             title: document.getElementById('titleInput').value.trim() || 'Lumio Short',
-            theme: state.selectedTheme,
+            theme: finalTheme,
             voice: document.getElementById('voiceSelect').value,
-            music: document.getElementById('musicSelect').value,
             rate: document.getElementById('rateSelect').value,
+            music: document.getElementById('musicSelect').value,
             scenes: state.scenes,
           }),
         });
-        notify('Render started on ARM64 VPS');
+        document.querySelector('[data-tab="motion"]').click();
+        notify('Rendering 9:16 Short...');
         trackRender(res.job.id);
       } catch (err) {
         notify(err.message);
@@ -562,7 +597,7 @@
           if (job.status === 'done') {
             clearInterval(state.pollTimer);
             card.classList.add('hidden');
-            notify('Video rendered successfully');
+            notify('1080p MP4 ready in Library');
             document.querySelector('[data-tab="library"]').click();
           } else if (job.status === 'error') {
             clearInterval(state.pollTimer);
@@ -578,7 +613,7 @@
       try {
         const { jobs } = await api('/api/jobs');
         if (!jobs || jobs.length === 0) {
-          list.innerHTML = '<p style="color:var(--muted); font-size:13px;">No rendered shorts yet.</p>';
+          list.innerHTML = '<p style="color:var(--muted); font-size:13px;">No rendered videos yet.</p>';
           return;
         }
         list.innerHTML = '';
@@ -597,12 +632,12 @@
               <span class="badge ${badgeClass}">${escapeHtml(job.status)}</span>
             </div>
             ${job.error ? `<div style="color:#fda4af; font-size:12px; margin-bottom:8px;">${escapeHtml(job.error)}</div>` : ''}
-            ${job.videoUrl ? `<video controls playsinline preload="metadata" src="${job.videoUrl}"></video>` : ''}
+            ${job.videoUrl ? `<video controls playsinline preload="metadata" poster="${job.thumbUrl || ''}" src="${job.videoUrl}"></video>` : ''}
             <div class="row-actions">
-              ${job.videoUrl ? `<a class="btn btn-primary" href="${job.videoUrl}" download="${job.id}.mp4" style="text-decoration:none;"><i class="fa-solid fa-download"></i> Download MP4</a>` : ''}
-              ${job.srtUrl ? `<a class="btn" href="${job.srtUrl}" download>Subtitles</a>` : ''}
-              ${job.thumbUrl ? `<a class="btn" href="${job.thumbUrl}" download>Thumbnail</a>` : ''}
-              <button class="btn btn-danger" data-del-job="${job.id}"><i class="fa-solid fa-trash"></i> Delete</button>
+              ${job.videoUrl ? `<a class="btn btn-primary" href="${job.videoUrl}" download="${job.id}.mp4" style="text-decoration:none;"><i class="fa-solid fa-download"></i> MP4</a>` : ''}
+              ${job.srtUrl ? `<a class="btn btn-ghost" href="${job.srtUrl}" download="${job.id}.srt" style="text-decoration:none;"><i class="fa-solid fa-closed-captioning"></i> SRT</a>` : ''}
+              ${job.thumbUrl ? `<a class="btn btn-ghost" href="${job.thumbUrl}" download="${job.id}.png" style="text-decoration:none;"><i class="fa-solid fa-image"></i> Thumb</a>` : ''}
+              <button class="btn btn-danger" data-del-job="${job.id}"><i class="fa-solid fa-trash"></i></button>
             </div>
           `;
           list.appendChild(card);
@@ -618,6 +653,39 @@
         list.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
       }
     }
+
+    async function loadMusic() {
+      try {
+        const { files } = await api('/api/music');
+        const opts = '<option value="">No music</option>' + (files || []).map((f) => `<option value="${escapeAttr(f)}">${escapeHtml(f)}</option>`).join('');
+        ['musicSelect', 'customMusic'].forEach((id) => {
+          const sel = document.getElementById(id);
+          if (!sel) return;
+          const prev = sel.value;
+          sel.innerHTML = opts;
+          if (prev) sel.value = prev;
+        });
+      } catch {}
+    }
+
+    document.getElementById('musicFile').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const headers = { 'Content-Type': file.type || 'audio/mpeg' };
+        if (state.pin) headers['x-studio-pin'] = state.pin;
+        const r = await fetch('/api/music?name=' + encodeURIComponent(file.name), { method: 'POST', headers, body: file });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Upload failed');
+        await loadMusic();
+        document.getElementById('musicSelect').value = data.name;
+        notify('BGM uploaded: ' + data.name);
+      } catch (err) {
+        notify(err.message);
+      } finally {
+        e.target.value = '';
+      }
+    });
 
     async function loadSettingsUI() {
       try {
@@ -659,17 +727,13 @@
     async function loadHealth() {
       try {
         const h = await api('/api/health');
-        const dot = document.getElementById('statusDot');
-        const txt = document.getElementById('statusText');
-        dot.classList.toggle('busy', Boolean(h.activeRender));
-        txt.textContent = h.activeRender ? 'Rendering...' : `Ready (${h.memory.freeMB} MB free)`;
-
-        const grid = document.getElementById('healthGrid');
-        grid.innerHTML = `
+        document.getElementById('statusDot').classList.toggle('busy', Boolean(h.activeRender));
+        document.getElementById('statusText').textContent = h.activeRender ? 'Rendering...' : `Ready (${h.memory.freeMB} MB free)`;
+        document.getElementById('healthGrid').innerHTML = `
           <div class="stat-box"><small>CPU / Arch</small><strong>${h.cpus} cores (${h.arch})</strong></div>
           <div class="stat-box"><small>Free RAM</small><strong>${h.memory.freeMB} / ${h.memory.totalMB} MB</strong></div>
           <div class="stat-box"><small>FFmpeg / Edge-TTS</small><strong>${h.tools.ffmpeg ? 'OK' : 'Missing'} / ${h.tools.edgeTts ? 'OK' : 'Missing'}</strong></div>
-          <div class="stat-box"><small>AI Model</small><strong>${h.aiConfigured ? escapeHtml(h.geminiModel || 'Connected') : 'Offline Template'}</strong></div>
+          <div class="stat-box"><small>AI Engine (v${h.version || '7'})</small><strong>${h.aiConfigured ? escapeHtml(h.geminiModel || 'Connected') : 'No API Key'}</strong></div>
         `;
       } catch {
         document.getElementById('statusText').textContent = 'Offline';
@@ -677,33 +741,9 @@
     }
 
     renderStylePicker();
+    loadMusic();
     loadHealth();
     setInterval(loadHealth, 12000);
   </script>
-<script>
-  (() => {
-    const select = document.getElementById('musicSelect');
-    const pin = () => ({ 'x-studio-pin': localStorage.getItem('lumio_studio_pin') || '' });
-    async function load(chosen = '') {
-      const r = await fetch('/api/music', { headers: pin() });
-      if (!r.ok) return;
-      const { files } = await r.json();
-      select.replaceChildren(new Option('No music', ''), ...files.map((f) => new Option(f, f)));
-      select.value = chosen;
-    }
-    document.getElementById('musicFile').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const r = await fetch('/api/music?name=' + encodeURIComponent(file.name), {
-        method: 'POST',
-        headers: { ...pin(), 'Content-Type': 'audio/mpeg' },
-        body: file,
-      });
-      if (!r.ok) return alert('Upload fail hua (15 MB tak ki MP3)');
-      load((await r.json()).name);
-    });
-    load();
-  })();
-</script>
 </body>
 </html>
