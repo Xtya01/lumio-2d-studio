@@ -14,17 +14,15 @@ export const RemotionRoot = () => {
         height={1920}
         defaultProps={{
           title: 'Lumio 2D Studio',
-          theme: 'obsidian',
+          theme: 'papercut',
           scenes: [
             {
-              heading: 'Welcome to Lumio 2D Studio',
-              caption: 'Self-hosted 9:16 2D animation running on ARM64.',
+              heading: 'Lumio 2D Motion',
+              caption: 'Ten animated 2D motion styles running natively on ARM64.',
               mood: 'energetic',
-              accentIcon: 'bolt',
               durationInFrames: 150,
             },
           ],
-          audioUrl: null,
         }}
         calculateMetadata={({ props }) => {
           const totalFrames = (props.scenes || []).reduce(
