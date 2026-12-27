@@ -1,7 +1,7 @@
 {
   "name": "lumio-2d-studio",
-  "version": "5.1.0",
-  "description": "Self-hosted 9:16 2D Motion Animation & Shorts Studio (10 Animated 2D Styles, Remotion + Edge-TTS + Gemini/Groq)",
+  "version": "7.0.0",
+  "description": "Lumio 2D Studio v7 \u2014 Custom AI Motion Graphics (Prompt -> Remotion SVG/React -> 16:9 & 9:16 1080p MP4) + Auto-Scene Shorts",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

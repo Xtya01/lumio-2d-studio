@@ -7,7 +7,7 @@ SERVICE_NAME="lumio-studio"
 PORT="7890"
 
 echo "============================================================"
-echo "  Lumio 2D Studio v5.1 Installer (10 2D Motion Styles)"
+echo "  Lumio 2D Studio v6 Installer (Prompt-Driven Auto-Scene)"
 echo "  Install Dir : $APP_DIR"
 echo "  Run User    : $APP_USER"
 echo "  Port        : $PORT"
@@ -29,8 +29,13 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
   libgbm1 libasound2 libpango-1.0-0 libcairo2 fonts-noto fonts-noto-core
 
 CHROMIUM_PATH=""
+if command -v chromium-browser >/dev/null 2>&1; then
+  CHROMIUM_PATH="$(command -v chromium-browser)"
+elif command -v chromium >/dev/null 2>&1; then
+  CHROMIUM_PATH="$(command -v chromium)"
+fi
 
-echo "[2/6] Checking Node.js 24 LTS..."
+echo "[2/6] Checking Node.js 20+ LTS..."
 NEED_NODE=1
 if command -v node >/dev/null 2>&1; then
   NODE_MAJOR="$(node -v | sed 's/v//' | cut -d. -f1)"
@@ -40,11 +45,11 @@ if command -v node >/dev/null 2>&1; then
   fi
 fi
 if [ "$NEED_NODE" -eq 1 ]; then
-  curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+  curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs
 fi
 
-echo "[3/6] Setting up Python venv and edge-tts..."
+echo "[3/6] Setting up Python venv, edge-tts & gTTS..."
 cd "$APP_DIR"
 if [ ! -d "$APP_DIR/.venv" ]; then
   python3 -m venv "$APP_DIR/.venv"
@@ -55,20 +60,19 @@ EDGE_TTS_PATH="$APP_DIR/.venv/bin/edge-tts"
 
 echo "[4/6] Installing Node.js & Remotion dependencies..."
 npm install --no-audit --no-fund
-npx remotion browser ensure
 
 echo "[5/6] Preparing data directories and .env..."
-mkdir -p "$APP_DIR/data/renders" "$APP_DIR/data/audio" "$APP_DIR/data/jobs"
+mkdir -p "$APP_DIR/data/renders" "$APP_DIR/data/audio" "$APP_DIR/data/music" "$APP_DIR/data/jobs"
 
 if [ ! -f "$APP_DIR/.env" ]; then
   cat > "$APP_DIR/.env" <<ENVEOF
 PORT=$PORT
 HOST=127.0.0.1
 AI_PROVIDER=gemini
-OLLAMA_MODEL=qwen3:4b
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-3.5-flash-lite
 GROQ_API_KEY=
+OLLAMA_MODEL=qwen3:4b
 RENDER_CONCURRENCY=2
 CHROMIUM_EXECUTABLE_PATH=$CHROMIUM_PATH
 EDGE_TTS_BIN=$EDGE_TTS_PATH
@@ -80,7 +84,7 @@ echo "[6/6] Installing systemd service ($SERVICE_NAME.service)..."
 NODE_BIN="$(command -v node)"
 sudo tee "/etc/systemd/system/${SERVICE_NAME}.service" >/dev/null <<SVCEOF
 [Unit]
-Description=Lumio 2D Studio (Self-Hosted Remotion Shorts Generator)
+Description=Lumio 2D Studio (Prompt-Driven Remotion Shorts Generator)
 After=network-online.target
 Wants=network-online.target
 
@@ -106,4 +110,4 @@ sudo systemctl daemon-reload
 sudo systemctl enable "${SERVICE_NAME}.service"
 sudo systemctl restart "${SERVICE_NAME}.service"
 sleep 2
-echo "Lumio 2D Studio v5.1 is LIVE on http://127.0.0.1:${PORT}"
+echo "Lumio 2D Studio v6 is LIVE on http://127.0.0.1:${PORT}"
