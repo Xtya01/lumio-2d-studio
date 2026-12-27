@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg: #07090f;
-      --panel: rgba(16, 21, 35, 0.84);
-      --panel-2: rgba(24, 31, 51, 0.72);
+      --panel: rgba(16, 21, 35, 0.86);
+      --panel-2: rgba(24, 31, 51, 0.74);
       --border: rgba(148, 163, 184, 0.16);
       --accent: #6366f1;
       --accent-2: #22d3ee;
@@ -30,13 +30,10 @@
       color: var(--text);
       padding-bottom: 84px;
     }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 18px 16px; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 18px 16px; }
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-icon {
@@ -65,11 +62,10 @@
       border: 0; background: transparent; color: var(--muted);
       padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 600;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
-      transition: all 0.15s ease;
     }
     .tab-btn.active {
       background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(34, 211, 238, 0.18));
-      color: var(--text); border: 1px solid rgba(99, 102, 241, 0.4);
+      color: var(--text); border: 1px solid rgba(99, 102, 241, 0.42);
     }
     .card {
       background: var(--panel); border: 1px solid var(--border);
@@ -84,34 +80,59 @@
     input, textarea, select {
       width: 100%; border-radius: 12px; border: 1px solid var(--border);
       background: var(--panel-2); color: var(--text);
-      padding: 11px 13px; font-size: 14px; font-family: inherit;
-      outline: none; transition: border-color 0.15s ease;
+      padding: 11px 13px; font-size: 14px; font-family: inherit; outline: none;
     }
     input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    textarea { min-height: 84px; resize: vertical; }
+    textarea { min-height: 82px; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 600px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* 10 Motion Style Picker Grid */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 6px;
     }
+    @media (min-width: 680px) {
+      .style-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .style-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .style-card.selected {
+      border-color: var(--accent-2);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(34, 211, 238, 0.15));
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35);
+    }
+    .style-card .s-icon {
+      width: 30px; height: 30px; border-radius: 9px;
+      display: grid; place-items: center; font-size: 13px; color: #fff;
+    }
+    .style-card strong { font-size: 12.5px; color: var(--text); }
+    .style-card small { font-size: 11px; color: var(--muted); line-height: 1.25; }
+
     .btn {
       border: 0; border-radius: 12px; padding: 12px 16px;
       font-size: 14px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff;
       box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
     }
-    .btn-accent {
-      background: linear-gradient(135deg, #0ea5e9, var(--accent)); color: #fff;
-    }
-    .btn-ghost {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-    }
+    .btn-accent { background: linear-gradient(135deg, #0ea5e9, var(--accent)); color: #fff; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .btn-danger {
       background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32);
     }
@@ -137,28 +158,21 @@
       background: var(--panel-2); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
-    .job-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 8px;
-    }
+    .job-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
     .badge {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase;
     }
     .badge.done { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
     .badge.error { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
     .badge.running { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-    video {
-      width: 100%; max-height: 440px; border-radius: 12px;
-      background: #000; margin-top: 10px;
-    }
+    video { width: 100%; max-height: 440px; border-radius: 12px; background: #000; margin-top: 10px; }
     .hidden { display: none !important; }
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #111827; border: 1px solid rgba(99, 102, 241, 0.45);
       color: #fff; padding: 11px 18px; border-radius: 12px;
       font-size: 13px; font-weight: 600; z-index: 99;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5); max-width: 92vw;
     }
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .stat-box {
@@ -166,7 +180,7 @@
       border-radius: 12px; padding: 12px;
     }
     .stat-box small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
-    .stat-box strong { font-size: 15px; color: var(--text); }
+    .stat-box strong { font-size: 14px; color: var(--text); }
   </style>
 </head>
 <body>
@@ -176,7 +190,7 @@
         <div class="brand-icon"><i class="fa-solid fa-film"></i></div>
         <div>
           <h1>Lumio 2D Studio</h1>
-          <span>9:16 ARM64 Shorts Engine</span>
+          <span>10 Animated 2D Motion Styles</span>
         </div>
       </div>
       <div class="pill" id="statusPill">
@@ -197,9 +211,9 @@
         <h2><i class="fa-solid fa-pen-nib"></i> Story Prompt</h2>
         <div style="margin-bottom: 12px;">
           <label for="promptInput">Topic or Idea (Hindi / Hinglish / English)</label>
-          <textarea id="promptInput" placeholder="Example: Raat 2 baje purane railway station par ajeeb awaz ki 30 second horror story..."></textarea>
+          <textarea id="promptInput" placeholder="Example: Khatu Shyam Baba ki bhakti aur Haare Ka Sahara kahani par 4-scene devotional short..."></textarea>
         </div>
-        <div class="grid-3">
+        <div class="grid-2" style="margin-bottom: 14px;">
           <div>
             <label for="langSelect">Language</label>
             <select id="langSelect">
@@ -218,17 +232,28 @@
               <option value="none">Silent (No Voice)</option>
             </select>
           </div>
-          <div>
-            <label for="themeSelect">2D Visual Theme</label>
-            <select id="themeSelect">
-              <option value="obsidian">Obsidian Neon</option>
-              <option value="papercut">Papercut Warm</option>
-              <option value="horror">Horror Midnight</option>
-              <option value="bhakti">Bhakti Saffron</option>
-              <option value="minimal">Minimal Clean</option>
-            </select>
-          </div>
         </div>
+
+        <label for="rateSelect">Voice Speed</label>
+        <select id="rateSelect">
+          <option value="-10%">Slow</option>
+          <option value="+0%" selected>Normal</option>
+          <option value="+10%">Fast</option>
+          <option value="+20%">Very fast</option>
+        </select>
+
+        <label for="countSelect">Scenes (AI script)</label>
+        <select id="countSelect">
+          <option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option>
+        </select>
+
+        <label for="musicSelect">Background Music</label>
+        <select id="musicSelect"><option value="">No music</option></select>
+        <input id="musicFile" type="file" accept=".mp3,audio/mpeg" />
+
+        <label>2D Motion Style (10 ARM64-Ready Styles)</label>
+        <div class="style-grid" id="styleGrid"></div>
+
         <div class="row-actions">
           <button class="btn btn-primary" id="genScriptBtn" style="flex: 1;">
             <i class="fa-solid fa-sparkles"></i> Generate Script
@@ -246,6 +271,8 @@
           <input id="titleInput" type="text" placeholder="Short Title" />
         </div>
         <div id="scenesContainer"></div>
+        <label for="metaBox">YouTube description + hashtags</label>
+        <textarea id="metaBox" style="min-height:80px;"></textarea>
         <div class="row-actions">
           <button class="btn btn-accent" id="renderBtn" style="flex: 1;">
             <i class="fa-solid fa-clapperboard"></i> Render 9:16 MP4
@@ -274,31 +301,40 @@
     <!-- SETTINGS TAB -->
     <section id="tab-settings" class="hidden">
       <div class="card">
-        <h2><i class="fa-solid fa-key"></i> AI Script Provider (Free Tier)</h2>
+        <h2><i class="fa-solid fa-key"></i> AI Script Provider</h2>
         <div class="grid-2" style="margin-bottom: 12px;">
           <div>
             <label for="aiProviderSelect">Active Provider</label>
             <select id="aiProviderSelect">
+              <option value="ollama">Local Ollama (no API key)</option>
               <option value="gemini">Google Gemini (Free API Key)</option>
               <option value="groq">Groq Llama 3.3 (Free API Key)</option>
             </select>
           </div>
           <div>
+            <label for="geminiModelInput">Gemini Model</label>
+            <input id="geminiModelInput" type="text" value="gemini-3.5-flash-lite" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label for="geminiKeyInput">Gemini API Key <span id="geminiKeyHint"></span></label>
+            <input id="geminiKeyInput" type="password" placeholder="AIza..." />
+          </div>
+          <div>
+            <label for="groqKeyInput">Groq API Key <span id="groqKeyHint"></span></label>
+            <input id="groqKeyInput" type="password" placeholder="gsk_..." />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div>
             <label for="concurrencyInput">Render Concurrency (ARM64 Safe: 2)</label>
             <input id="concurrencyInput" type="number" min="1" max="4" value="2" />
           </div>
-        </div>
-        <div style="margin-bottom: 12px;">
-          <label for="geminiKeyInput">Gemini API Key <span id="geminiKeyHint"></span></label>
-          <input id="geminiKeyInput" type="password" placeholder="AIza..." />
-        </div>
-        <div style="margin-bottom: 12px;">
-          <label for="groqKeyInput">Groq API Key <span id="groqKeyHint"></span></label>
-          <input id="groqKeyInput" type="password" placeholder="gsk_..." />
-        </div>
-        <div style="margin-bottom: 12px;">
-          <label for="pinInput">Optional Web UI PIN (leave blank for open)</label>
-          <input id="pinInput" type="password" placeholder="Optional 4-digit PIN" />
+          <div>
+            <label for="pinInput">Optional Web UI PIN</label>
+            <input id="pinInput" type="password" placeholder="Leave blank if unchanged" />
+          </div>
         </div>
         <button class="btn btn-primary" id="saveSettingsBtn">
           <i class="fa-solid fa-floppy-disk"></i> Save Settings
@@ -315,18 +351,53 @@
   <div class="toast hidden" id="toastBox"></div>
 
   <script>
+    const MOTION_STYLES = [
+      { id: 'papercut', name: 'Paper Cutout', desc: 'Layered craft hills & cartoon', icon: 'fa-scissors', bg: '#ea580c' },
+      { id: 'bhakti', name: 'Bhakti Temple', desc: 'Mandala halo & flickering diyas', icon: 'fa-om', bg: '#d97706' },
+      { id: 'horror', name: 'Midnight Horror', desc: 'Blood moon, fog & lightning', icon: 'fa-ghost', bg: '#e11d48' },
+      { id: 'anime', name: 'Anime Action', desc: 'Manga speedlines & bold pops', icon: 'fa-bolt', bg: '#0ea5e9' },
+      { id: 'kurzgesagt', name: 'Vector Space', desc: 'Flat vector orbits & stars', icon: 'fa-planet-ringed', bg: '#06b6d4' },
+      { id: 'whiteboard', name: 'Whiteboard', desc: 'Sketch strokes & doodle ink', icon: 'fa-pencil', bg: '#2563eb' },
+      { id: 'kinetic', name: 'Kinetic Type', desc: 'Audio bars & giant captions', icon: 'fa-wave-square', bg: '#65a30d' },
+      { id: 'retro', name: 'Retro Arcade', desc: 'Synthwave sun & neon grid', icon: 'fa-gamepad', bg: '#ec4899' },
+      { id: 'chalkboard', name: 'Chalkboard', desc: 'Classroom slate explainer', icon: 'fa-chalkboard', bg: '#15803d' },
+      { id: 'obsidian', name: 'Obsidian Neon', desc: 'Dark glass & glowing orbs', icon: 'fa-gem', bg: '#6366f1' },
+    ];
+
     const state = {
       scenes: [],
+      selectedTheme: 'papercut',
       pollTimer: null,
       pin: localStorage.getItem('lumio_studio_pin') || '',
     };
+
+    function renderStylePicker() {
+      const grid = document.getElementById('styleGrid');
+      grid.innerHTML = '';
+      MOTION_STYLES.forEach((st) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'style-card' + (state.selectedTheme === st.id ? ' selected' : '');
+        const iconClass = st.icon === 'fa-planet-ringed' ? 'fa-globe' : st.icon;
+        btn.innerHTML = `
+          <div class="s-icon" style="background:${st.bg};"><i class="fa-solid ${iconClass}"></i></div>
+          <strong>${st.name}</strong>
+          <small>${st.desc}</small>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedTheme = st.id;
+          renderStylePicker();
+        });
+        grid.appendChild(btn);
+      });
+    }
 
     function notify(msg) {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => box.classList.add('hidden'), 3200);
+      window.__toastT = setTimeout(() => box.classList.add('hidden'), 3600);
     }
 
     async function api(url, opts = {}) {
@@ -346,7 +417,6 @@
       return data;
     }
 
-    // Tab navigation
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -359,6 +429,13 @@
         if (target === 'settings') { loadSettingsUI(); loadHealth(); }
       });
     });
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/"/g, '&quot;');
+    }
 
     function renderScenesEditor() {
       const card = document.getElementById('editorCard');
@@ -379,7 +456,9 @@
             <input type="text" data-field="heading" data-idx="${idx}" value="${escapeAttr(scene.heading || '')}" placeholder="Scene Heading" />
           </div>
           <div>
-            <textarea style="min-height:64px;" data-field="caption" data-idx="${idx}" placeholder="Spoken voiceover line">${escapeHtml(scene.caption || '')}</textarea>
+            <textarea style="min-height:64px;" data-field="caption" data-idx="${idx}" placeholder="Screen text / subtitle">${escapeHtml(scene.caption || '')}</textarea>
+            <textarea style="min-height:64px; margin-top:8px;" data-field="voiceText" data-idx="${idx}" placeholder="Awaaz ke liye text (khaali ho to upar wala bolega)">${escapeHtml(scene.voiceText || '')}</textarea>
+            <button class="btn" data-up="${idx}" ${idx === 0 ? 'disabled' : ''}>Move up</button>
           </div>
         `;
         box.appendChild(div);
@@ -392,19 +471,24 @@
         });
       });
 
+      box.querySelectorAll('[data-up]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.up);
+          [state.scenes[i - 1], state.scenes[i]] = [state.scenes[i], state.scenes[i - 1]];
+          renderScenesEditor();
+        });
+      });
+
       box.querySelectorAll('[data-field]').forEach((el) => {
         el.addEventListener('input', () => {
           const i = Number(el.dataset.idx);
           state.scenes[i][el.dataset.field] = el.value;
+          if (el.dataset.field === 'caption') {
+            state.scenes[i].voiceText = '';
+            box.querySelector(`[data-field="voiceText"][data-idx="${i}"]`).value = '';
+          }
         });
       });
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-    function escapeAttr(s) {
-      return escapeHtml(s).replace(/"/g, '&quot;');
     }
 
     document.getElementById('addSceneBtn').addEventListener('click', () => {
@@ -424,11 +508,12 @@
           body: JSON.stringify({
             prompt: promptVal,
             language: document.getElementById('langSelect').value,
-            sceneCount: 4,
+            sceneCount: Number(document.getElementById('countSelect').value),
           }),
         });
         document.getElementById('titleInput').value = res.title || promptVal.slice(0, 32);
         state.scenes = Array.isArray(res.scenes) ? res.scenes : [];
+        document.getElementById('metaBox').value = [res.description, [].concat(res.hashtags || []).join(' ')].filter(Boolean).join('\n\n');
         renderScenesEditor();
         notify(`Script ready (${res.source || 'AI'})`);
       } catch (err) {
@@ -448,8 +533,10 @@
           method: 'POST',
           body: JSON.stringify({
             title: document.getElementById('titleInput').value.trim() || 'Lumio Short',
-            theme: document.getElementById('themeSelect').value,
+            theme: state.selectedTheme,
             voice: document.getElementById('voiceSelect').value,
+            music: document.getElementById('musicSelect').value,
+            rate: document.getElementById('rateSelect').value,
             scenes: state.scenes,
           }),
         });
@@ -504,7 +591,7 @@
               <div>
                 <strong>${escapeHtml(job.title)}</strong>
                 <div style="font-size:12px; color:var(--muted); margin-top:2px;">
-                  ${job.theme} &middot; ${job.sizeMB ? job.sizeMB + ' MB' : job.progress + '%'}
+                  ${escapeHtml(job.theme)} &middot; ${job.sizeMB ? job.sizeMB + ' MB' : job.progress + '%'}
                 </div>
               </div>
               <span class="badge ${badgeClass}">${escapeHtml(job.status)}</span>
@@ -513,6 +600,8 @@
             ${job.videoUrl ? `<video controls playsinline preload="metadata" src="${job.videoUrl}"></video>` : ''}
             <div class="row-actions">
               ${job.videoUrl ? `<a class="btn btn-primary" href="${job.videoUrl}" download="${job.id}.mp4" style="text-decoration:none;"><i class="fa-solid fa-download"></i> Download MP4</a>` : ''}
+              ${job.srtUrl ? `<a class="btn" href="${job.srtUrl}" download>Subtitles</a>` : ''}
+              ${job.thumbUrl ? `<a class="btn" href="${job.thumbUrl}" download>Thumbnail</a>` : ''}
               <button class="btn btn-danger" data-del-job="${job.id}"><i class="fa-solid fa-trash"></i> Delete</button>
             </div>
           `;
@@ -534,6 +623,7 @@
       try {
         const s = await api('/api/settings');
         document.getElementById('aiProviderSelect').value = s.aiProvider || 'gemini';
+        document.getElementById('geminiModelInput').value = s.geminiModel || 'gemini-3.5-flash-lite';
         document.getElementById('concurrencyInput').value = s.renderConcurrency || 2;
         document.getElementById('geminiKeyHint').textContent = s.hasGeminiKey ? '(Saved)' : '(Not set)';
         document.getElementById('groqKeyHint').textContent = s.hasGroqKey ? '(Saved)' : '(Not set)';
@@ -544,6 +634,7 @@
       try {
         const payload = {
           aiProvider: document.getElementById('aiProviderSelect').value,
+          geminiModel: document.getElementById('geminiModelInput').value.trim() || 'gemini-3.5-flash-lite',
           renderConcurrency: Number(document.getElementById('concurrencyInput').value) || 2,
           geminiApiKey: document.getElementById('geminiKeyInput').value.trim(),
           groqApiKey: document.getElementById('groqKeyInput').value.trim(),
@@ -578,15 +669,41 @@
           <div class="stat-box"><small>CPU / Arch</small><strong>${h.cpus} cores (${h.arch})</strong></div>
           <div class="stat-box"><small>Free RAM</small><strong>${h.memory.freeMB} / ${h.memory.totalMB} MB</strong></div>
           <div class="stat-box"><small>FFmpeg / Edge-TTS</small><strong>${h.tools.ffmpeg ? 'OK' : 'Missing'} / ${h.tools.edgeTts ? 'OK' : 'Missing'}</strong></div>
-          <div class="stat-box"><small>AI Key</small><strong>${h.aiConfigured ? 'Connected' : 'Fallback Template'}</strong></div>
+          <div class="stat-box"><small>AI Model</small><strong>${h.aiConfigured ? escapeHtml(h.geminiModel || 'Connected') : 'Offline Template'}</strong></div>
         `;
       } catch {
         document.getElementById('statusText').textContent = 'Offline';
       }
     }
 
+    renderStylePicker();
     loadHealth();
     setInterval(loadHealth, 12000);
   </script>
+<script>
+  (() => {
+    const select = document.getElementById('musicSelect');
+    const pin = () => ({ 'x-studio-pin': localStorage.getItem('lumio_studio_pin') || '' });
+    async function load(chosen = '') {
+      const r = await fetch('/api/music', { headers: pin() });
+      if (!r.ok) return;
+      const { files } = await r.json();
+      select.replaceChildren(new Option('No music', ''), ...files.map((f) => new Option(f, f)));
+      select.value = chosen;
+    }
+    document.getElementById('musicFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = await fetch('/api/music?name=' + encodeURIComponent(file.name), {
+        method: 'POST',
+        headers: { ...pin(), 'Content-Type': 'audio/mpeg' },
+        body: file,
+      });
+      if (!r.ok) return alert('Upload fail hua (15 MB tak ki MP3)');
+      load((await r.json()).name);
+    });
+    load();
+  })();
+</script>
 </body>
 </html>
