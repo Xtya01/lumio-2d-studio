@@ -17,12 +17,18 @@ export const RemotionRoot = () => {
           theme: 'papercut',
           scenes: [
             {
-              heading: 'Lumio 2D Motion',
-              caption: 'Ten animated 2D motion styles running natively on ARM64.',
+              heading: 'Prompt-Driven 2D',
+              caption: 'Every scene adapts automatically to your story prompt.',
+              setting: 'temple',
+              character: 'devotee',
+              expression: 'praying',
+              prop: 'diya',
+              camera: 'zoom_in',
               mood: 'energetic',
               durationInFrames: 150,
             },
           ],
+          musicUrl: null,
         }}
         calculateMetadata={({ props }) => {
           const totalFrames = (props.scenes || []).reduce(
