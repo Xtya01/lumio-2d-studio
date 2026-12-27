@@ -1,7 +1,7 @@
 {
   "name": "lumio-2d-studio",
-  "version": "1.0.0",
-  "description": "Self-hosted 9:16 2D Animation & Shorts Studio optimized for Oracle ARM64 VPS (Remotion + Edge-TTS + Gemini/Groq)",
+  "version": "5.1.0",
+  "description": "Self-hosted 9:16 2D Motion Animation & Shorts Studio (10 Animated 2D Styles, Remotion + Edge-TTS + Gemini/Groq)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@remotion/bundler": "4.0.234",
+    "@remotion/cli": "4.0.234",
     "@remotion/renderer": "4.0.234",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

@@ -8,7 +8,7 @@ const { execFile } = require('child_process');
 const { promisify } = require('util');
 const { v4: uuidv4 } = require('uuid');
 const { bundle } = require('@remotion/bundler');
-const { renderMedia, selectComposition } = require('@remotion/renderer');
+const { renderMedia, renderStill, selectComposition } = require('@remotion/renderer');
 
 const execFileAsync = promisify(execFile);
 
@@ -17,7 +17,7 @@ app.use(cors());
 app.use(express.json({ limit: '5mb' }));
 
 const PORT = Number(process.env.PORT || 7890);
-const HOST = process.env.HOST || '0.0.0.0';
+const HOST = process.env.HOST || '127.0.0.1';
 const DATA_DIR = path.join(__dirname, 'data');
 const RENDERS_DIR = path.join(DATA_DIR, 'renders');
 const AUDIO_DIR = path.join(DATA_DIR, 'audio');
@@ -28,14 +28,14 @@ for (const dir of [DATA_DIR, RENDERS_DIR, AUDIO_DIR]) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
-// Persistent Settings (Web UI overrides .env cleanly)
 function loadSettings() {
   const defaults = {
     aiProvider: process.env.AI_PROVIDER || 'gemini',
     geminiApiKey: process.env.GEMINI_API_KEY || '',
+    geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     groqApiKey: process.env.GROQ_API_KEY || '',
     defaultVoice: 'hi-IN-MadhurNeural',
-    defaultTheme: 'obsidian',
+    defaultTheme: 'papercut',
     renderConcurrency: Number(process.env.RENDER_CONCURRENCY || 2),
     studioPin: process.env.STUDIO_PIN || '',
   };
@@ -56,7 +56,6 @@ function saveSettings(next) {
   return merged;
 }
 
-// Persistent Jobs list
 let jobs = [];
 try {
   if (fs.existsSync(JOBS_FILE)) {
@@ -74,7 +73,6 @@ function persistJobs() {
   }
 }
 
-// Optional PIN middleware
 app.use('/api', (req, res, next) => {
   if (req.path === '/health') return next();
   const settings = loadSettings();
@@ -86,12 +84,10 @@ app.use('/api', (req, res, next) => {
   return next();
 });
 
-// Serve static Web UI & generated audio/renders
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/media/audio', express.static(AUDIO_DIR));
 app.use('/media/renders', express.static(RENDERS_DIR));
 
-// Helper: detect executable
 async function checkBin(cmd, args = ['--version']) {
   try {
     const { stdout } = await execFileAsync(cmd, args, { timeout: 5000 });
@@ -109,7 +105,21 @@ function getEdgeTtsBin() {
   return 'edge-tts';
 }
 
-// GET /api/health
+const MUSIC_DIR = path.join(DATA_DIR, 'music');
+fs.mkdirSync(MUSIC_DIR, { recursive: true });
+app.use('/media/music', express.static(MUSIC_DIR));
+const listMusic = () => fs.readdirSync(MUSIC_DIR).filter((f) => f.endsWith('.mp3'));
+
+app.get('/api/music', (_req, res) => res.json({ files: listMusic() }));
+
+app.post('/api/music', express.raw({ type: 'audio/*', limit: '15mb' }), (req, res) => {
+  if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'MP3 file bhejo' });
+  const base = String(req.query.name || 'music').replace(/\.mp3$/i, '').replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40);
+  const name = `${base || 'music'}.mp3`;
+  fs.writeFileSync(path.join(MUSIC_DIR, name), req.body);
+  res.json({ name });
+});
+
 app.get('/api/health', async (_req, res) => {
   const [ffmpeg, edgeTts] = await Promise.all([
     checkBin('ffmpeg', ['-version']),
@@ -120,6 +130,7 @@ app.get('/api/health', async (_req, res) => {
   const settings = loadSettings();
   res.json({
     status: 'ok',
+    version: '5.1.0',
     arch: os.arch(),
     cpus: os.cpus().length,
     loadAvg: os.loadavg().map((n) => Number(n.toFixed(2))),
@@ -130,16 +141,17 @@ app.get('/api/health', async (_req, res) => {
       edgeTts: edgeTts.ok,
       chromium: process.env.CHROMIUM_EXECUTABLE_PATH || 'remotion-managed',
     },
-    aiConfigured: Boolean(settings.geminiApiKey || settings.groqApiKey),
+    aiConfigured: settings.aiProvider === 'ollama' || Boolean(settings.geminiApiKey || settings.groqApiKey),
+    geminiModel: settings.aiProvider === 'ollama' ? process.env.OLLAMA_MODEL || 'qwen3:4b' : settings.geminiModel,
     activeRender: Boolean(activeRenderJobId),
   });
 });
 
-// GET & POST /api/settings
 app.get('/api/settings', (_req, res) => {
   const s = loadSettings();
   res.json({
     aiProvider: s.aiProvider,
+    geminiModel: s.geminiModel || 'gemini-3.5-flash-lite',
     hasGeminiKey: Boolean(s.geminiApiKey),
     hasGroqKey: Boolean(s.groqApiKey),
     defaultVoice: s.defaultVoice,
@@ -152,8 +164,11 @@ app.get('/api/settings', (_req, res) => {
 app.post('/api/settings', (req, res) => {
   const body = req.body || {};
   const updates = {};
-  if (body.aiProvider === 'gemini' || body.aiProvider === 'groq') {
+  if (['ollama', 'gemini', 'groq'].includes(body.aiProvider)) {
     updates.aiProvider = body.aiProvider;
+  }
+  if (typeof body.geminiModel === 'string' && body.geminiModel.trim()) {
+    updates.geminiModel = body.geminiModel.trim();
   }
   if (typeof body.geminiApiKey === 'string' && body.geminiApiKey.trim()) {
     updates.geminiApiKey = body.geminiApiKey.trim();
@@ -177,7 +192,6 @@ app.post('/api/settings', (req, res) => {
   res.json({ ok: true });
 });
 
-// Helper: Clean JSON extraction from LLM response
 function extractJsonObject(text) {
   const cleaned = String(text || '')
     .replace(/```json/gi, '')
@@ -189,7 +203,6 @@ function extractJsonObject(text) {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
-// Fallback script when no API key is configured yet
 function buildOfflineFallbackScript(prompt, sceneCount) {
   const cleanPrompt = String(prompt || 'My 2D Short').trim();
   const count = Math.max(3, Math.min(6, Number(sceneCount) || 4));
@@ -222,7 +235,6 @@ function buildOfflineFallbackScript(prompt, sceneCount) {
   };
 }
 
-// POST /api/generate-script
 app.post('/api/generate-script', async (req, res) => {
   const { prompt, language = 'Hinglish', sceneCount = 4 } = req.body || {};
   if (!prompt || !String(prompt).trim()) {
@@ -236,20 +248,47 @@ Write a crisp ${count}-scene 9:16 video script in ${language} about the user's t
 Return STRICT JSON ONLY with this exact schema:
 {
   "title": "Short catchy title (max 32 chars)",
+  "description": "2 line YouTube description",
+  "hashtags": ["#shorts"],
   "scenes": [
     {
       "heading": "2 to 5 word punchy title",
-      "caption": "Spoken narration line for this scene (10 to 20 words, natural for TTS)",
+      "caption": "On-screen narration line (10 to 20 words) in ${language}",
+      "voiceText": "Same line for the voiceover. If ${language} is Hinglish or Hindi write it in Devanagari script, else copy caption",
       "mood": "energetic or curious or intense"
     }
   ]
 }`;
 
   try {
+    if (settings.aiProvider === 'ollama') {
+      const model = process.env.OLLAMA_MODEL || 'qwen3:4b';
+      const r = await fetch('http://127.0.0.1:11434/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          stream: false,
+          think: false,
+          format: 'json',
+          messages: [
+            { role: 'system', content: systemInstruction },
+            { role: 'user', content: `Topic: ${prompt}` },
+          ],
+        }),
+      });
+      if (!r.ok) throw new Error(`Ollama ${r.status}: ${(await r.text()).slice(0, 220)}`);
+      const data = await r.json();
+      const parsed = extractJsonObject(data?.message?.content);
+      if (!Array.isArray(parsed.scenes) || !parsed.scenes.length) throw new Error('Model ne scenes nahi diye, dobara try karo');
+      return res.json({ ...parsed, source: model });
+    }
+
     if (settings.aiProvider === 'gemini' && settings.geminiApiKey) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-        settings.geminiApiKey
-      )}`;
+      const model = settings.geminiModel || 'gemini-3.5-flash-lite';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(settings.geminiApiKey)}`;
       const r = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -260,12 +299,12 @@ Return STRICT JSON ONLY with this exact schema:
       });
       if (!r.ok) {
         const errText = await r.text();
-        throw new Error(`Gemini API ${r.status}: ${errText.slice(0, 180)}`);
+        throw new Error(`Gemini API ${r.status}: ${errText.slice(0, 220)}`);
       }
       const data = await r.json();
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const parsed = extractJsonObject(raw);
-      return res.json({ ...parsed, source: 'gemini-2.5-flash' });
+      return res.json({ ...parsed, source: model });
     }
 
     if (settings.groqApiKey) {
@@ -287,7 +326,7 @@ Return STRICT JSON ONLY with this exact schema:
       });
       if (!r.ok) {
         const errText = await r.text();
-        throw new Error(`Groq API ${r.status}: ${errText.slice(0, 180)}`);
+        throw new Error(`Groq API ${r.status}: ${errText.slice(0, 220)}`);
       }
       const data = await r.json();
       const raw = data?.choices?.[0]?.message?.content || '';
@@ -302,12 +341,38 @@ Return STRICT JSON ONLY with this exact schema:
   }
 });
 
-// Helper: Generate TTS audio with edge-tts + measure duration with ffprobe
-async function synthesizeAudio(text, voice, outPath) {
+async function synthesizeAudio(text, voice, outPath, rate = '+0%') {
   const bin = getEdgeTtsBin();
-  await execFileAsync(bin, ['--voice', voice, '--text', text, '--write-media', outPath], {
-    timeout: 45000,
-  });
+  const venvPy = path.join(__dirname, '.venv', 'bin', 'python');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  let ok = false;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      if (attempt > 1) await sleep(attempt * 1500);
+      await execFileAsync(bin, ['--voice', voice, `--rate=${rate}`, '--text', text, '--write-media', outPath], {
+        timeout: 45000,
+      });
+      if (fs.existsSync(outPath) && fs.statSync(outPath).size > 500) {
+        ok = true;
+        break;
+      }
+    } catch (err) {
+      console.warn(`[edge-tts] attempt ${attempt} failed: ${err.message}`);
+    }
+  }
+
+  if (!ok) {
+    console.warn('[tts] edge-tts rate-limited, falling back to gTTS...');
+    const lang = String(voice || '').startsWith('en-') ? 'en' : 'hi';
+    await execFileAsync(
+      fs.existsSync(venvPy) ? venvPy : 'python3',
+      ['-c', 'import sys; from gtts import gTTS; gTTS(text=sys.argv[1], lang=sys.argv[2], tld="co.in").save(sys.argv[3])', text, lang, outPath],
+      { timeout: 30000 }
+    );
+  }
+
+  await sleep(600);
   const { stdout } = await execFileAsync(
     'ffprobe',
     ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', outPath],
@@ -317,23 +382,14 @@ async function synthesizeAudio(text, voice, outPath) {
   return Number.isFinite(seconds) && seconds > 0 ? seconds : 4;
 }
 
-// Helper: Concat scene MP3s into one master voiceover track
-async function concatAudioFiles(filePaths, outputMp3) {
-  const listPath = outputMp3 + '.txt';
-  const lines = filePaths.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n');
-  fs.writeFileSync(listPath, lines, 'utf8');
-  try {
-    await execFileAsync(
-      'ffmpeg',
-      ['-y', '-f', 'concat', '-safe', '0', '-i', listPath, '-c:a', 'libmp3lame', '-b:a', '128k', outputMp3],
-      { timeout: 45000 }
-    );
-  } finally {
-    if (fs.existsSync(listPath)) fs.unlinkSync(listPath);
+for (const j of jobs) {
+  if (!['done', 'error'].includes(j.status)) {
+    j.status = 'error';
+    j.error = 'Server restart se render ruk gaya, dobara chalao';
   }
 }
+persistJobs();
 
-// Single-job render lock to keep ARM64 RAM safe alongside Lumio Pro
 let activeRenderJobId = null;
 let cachedBundleLocation = null;
 
@@ -341,12 +397,11 @@ async function getRemotionBundle() {
   if (cachedBundleLocation && fs.existsSync(cachedBundleLocation)) {
     return cachedBundleLocation;
   }
-  console.log('[remotion] Bundling composition...');
+  console.log('[remotion] Bundling 10-style composition...');
   cachedBundleLocation = await bundle({
     entryPoint: path.join(__dirname, 'remotion', 'index.js'),
     webpackOverride: (config) => config,
   });
-  console.log('[remotion] Bundle ready:', cachedBundleLocation);
   return cachedBundleLocation;
 }
 
@@ -364,13 +419,14 @@ async function runRenderJob(job) {
     const preparedScenes = [];
     for (let i = 0; i < job.scenes.length; i++) {
       const s = job.scenes[i];
-      const text = String(s.caption || s.heading || '').trim();
+      const text = String(s.voiceText || s.caption || s.heading || '').trim();
       let durationSec = 4;
 
       if (job.voice && job.voice !== 'none' && text) {
         const partMp3 = path.join(AUDIO_DIR, `${job.id}_s${i}.mp3`);
-        durationSec = await synthesizeAudio(text, job.voice, partMp3);
+        durationSec = await synthesizeAudio(text, job.voice, partMp3, job.rate);
         sceneAudioFiles.push(partMp3);
+        s.audioUrl = `http://127.0.0.1:${PORT}/media/audio/${job.id}_s${i}.mp3`;
       } else {
         durationSec = Math.max(3, Math.ceil(text.split(/\s+/).length / 2.5));
       }
@@ -384,14 +440,6 @@ async function runRenderJob(job) {
       persistJobs();
     }
 
-    let audioUrl = null;
-    if (sceneAudioFiles.length > 0) {
-      const masterMp3Name = `${job.id}_master.mp3`;
-      const masterMp3Path = path.join(AUDIO_DIR, masterMp3Name);
-      await concatAudioFiles(sceneAudioFiles, masterMp3Path);
-      audioUrl = `http://127.0.0.1:${PORT}/media/audio/${masterMp3Name}`;
-    }
-
     job.status = 'bundling';
     job.progress = 30;
     persistJobs();
@@ -401,7 +449,9 @@ async function runRenderJob(job) {
       title: job.title,
       theme: job.theme,
       scenes: preparedScenes,
-      audioUrl,
+      musicUrl: listMusic().includes(job.music)
+        ? `http://127.0.0.1:${PORT}/media/music/${encodeURIComponent(job.music)}`
+        : null,
     };
 
     const browserExecutable =
@@ -433,12 +483,35 @@ async function runRenderJob(job) {
       browserExecutable,
       chromiumOptions: {
         disableWebSecurity: true,
-        gl: 'angle',
       },
       onProgress: ({ progress }) => {
         job.progress = 35 + Math.round(progress * 64);
       },
     });
+
+    const stamp = (frames) => new Date((frames / fps) * 1000).toISOString().slice(11, 23).replace('.', ',');
+    let at = 0;
+    const srt = preparedScenes.map((s, i) => {
+      const block = `${i + 1}\n${stamp(at)} --> ${stamp(at + s.durationInFrames)}\n${s.caption || s.heading || ''}\n`;
+      at += s.durationInFrames;
+      return block;
+    }).join('\n');
+    fs.writeFileSync(path.join(RENDERS_DIR, `${job.id}.srt`), srt, 'utf8');
+    job.srtUrl = `/media/renders/${job.id}.srt`;
+
+    try {
+      await renderStill({
+        composition,
+        serveUrl,
+        inputProps,
+        browserExecutable,
+        frame: Math.min(45, composition.durationInFrames - 1),
+        output: path.join(RENDERS_DIR, `${job.id}.png`),
+      });
+      job.thumbUrl = `/media/renders/${job.id}.png`;
+    } catch (e) {
+      console.error('[thumbnail]', e.message);
+    }
 
     const stat = fs.statSync(outPath);
     job.status = 'done';
@@ -464,12 +537,11 @@ async function runRenderJob(job) {
   }
 }
 
-// POST /api/render
 app.post('/api/render', (req, res) => {
   if (activeRenderJobId) {
     return res.status(409).json({ error: 'Another render is already in progress. Wait for it to finish.' });
   }
-  const { title, theme = 'obsidian', voice = 'hi-IN-MadhurNeural', scenes } = req.body || {};
+  const { title, theme = 'papercut', voice = 'hi-IN-MadhurNeural', scenes, music = '', rate = '+0%' } = req.body || {};
   if (!Array.isArray(scenes) || scenes.length === 0) {
     return res.status(400).json({ error: 'At least one scene is required' });
   }
@@ -479,6 +551,8 @@ app.post('/api/render', (req, res) => {
     title: String(title || 'Untitled Short').trim().slice(0, 50),
     theme,
     voice,
+    music,
+    rate: /^[+-]\d{1,2}%$/.test(rate) ? rate : '+0%',
     scenes,
     status: 'queued',
     progress: 2,
@@ -490,8 +564,6 @@ app.post('/api/render', (req, res) => {
 
   jobs.unshift(job);
   persistJobs();
-
-  // Run asynchronously
   runRenderJob(job);
   return res.json({ job });
 });
@@ -514,7 +586,8 @@ app.delete('/api/jobs/:id', (req, res) => {
 
   const mp4 = path.join(RENDERS_DIR, `${removed.id}.mp4`);
   const mp3 = path.join(AUDIO_DIR, `${removed.id}_master.mp3`);
-  for (const p of [mp4, mp3]) {
+  const extras = ['srt', 'png'].map((x) => path.join(RENDERS_DIR, `${removed.id}.${x}`));
+  for (const p of [mp4, mp3, ...extras]) {
     if (fs.existsSync(p)) {
       try {
         fs.unlinkSync(p);
@@ -525,5 +598,5 @@ app.delete('/api/jobs/:id', (req, res) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`Lumio 2D Studio listening on http://${HOST}:${PORT}`);
+  console.log(`Lumio 2D Studio v5.1 listening on http://${HOST}:${PORT}`);
 });
