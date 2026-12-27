@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lumio 2D Studio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: rgba(16, 21, 35, 0.84);
+      --panel-2: rgba(24, 31, 51, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 45%),
+                  radial-gradient(circle at 85% 90%, rgba(34, 211, 238, 0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 18px 16px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-size: 18px; color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .dot.busy { background: var(--warn); }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 6px; border-radius: 14px; margin-bottom: 18px;
+      backdrop-filter: blur(16px);
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(34, 211, 238, 0.18));
+      color: var(--text); border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; margin-bottom: 16px;
+      backdrop-filter: blur(18px);
+    }
+    .card h2 {
+      margin: 0 0 14px 0; font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px; color: var(--text);
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text);
+      padding: 11px 13px; font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 84px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .btn {
+      border: 0; border-radius: 12px; padding: 12px 16px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, #0ea5e9, var(--accent)); color: #fff;
+    }
+    .btn-ghost {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32);
+    }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .scene-item {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; margin-bottom: 10px;
+    }
+    .scene-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--accent-2);
+    }
+    .progress-bar {
+      width: 100%; height: 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); overflow: hidden; margin: 10px 0;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+    .job-card {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .job-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .badge.done { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge.error { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+    .badge.running { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    video {
+      width: 100%; max-height: 440px; border-radius: 12px;
+      background: #000; margin-top: 10px;
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #111827; border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #fff; padding: 11px 18px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; z-index: 99;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-box {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .stat-box small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .stat-box strong { font-size: 15px; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-film"></i></div>
+        <div>
+          <h1>Lumio 2D Studio</h1>
+          <span>9:16 ARM64 Shorts Engine</span>
+        </div>
+      </div>
+      <div class="pill" id="statusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Checking...</span>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="create"><i class="fa-solid fa-wand-magic-sparkles"></i> Create</button>
+      <button class="tab-btn" data-tab="library"><i class="fa-solid fa-photo-film"></i> Library</button>
+      <button class="tab-btn" data-tab="settings"><i class="fa-solid fa-sliders"></i> Settings</button>
+    </nav>
+
+    <!-- CREATE TAB -->
+    <section id="tab-create">
+      <div class="card">
+        <h2><i class="fa-solid fa-pen-nib"></i> Story Prompt</h2>
+        <div style="margin-bottom: 12px;">
+          <label for="promptInput">Topic or Idea (Hindi / Hinglish / English)</label>
+          <textarea id="promptInput" placeholder="Example: Raat 2 baje purane railway station par ajeeb awaz ki 30 second horror story..."></textarea>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="langSelect">Language</label>
+            <select id="langSelect">
+              <option value="Hinglish">Hinglish</option>
+              <option value="Hindi (Devanagari)">Hindi</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+          <div>
+            <label for="voiceSelect">Voiceover (Edge-TTS)</label>
+            <select id="voiceSelect">
+              <option value="hi-IN-MadhurNeural">Hindi Male (Madhur)</option>
+              <option value="hi-IN-SwaraNeural">Hindi Female (Swara)</option>
+              <option value="en-IN-PrabhatNeural">Indian English Male</option>
+              <option value="en-IN-NeerjaNeural">Indian English Female</option>
+              <option value="none">Silent (No Voice)</option>
+            </select>
+          </div>
+          <div>
+            <label for="themeSelect">2D Visual Theme</label>
+            <select id="themeSelect">
+              <option value="obsidian">Obsidian Neon</option>
+              <option value="papercut">Papercut Warm</option>
+              <option value="horror">Horror Midnight</option>
+              <option value="bhakti">Bhakti Saffron</option>
+              <option value="minimal">Minimal Clean</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="genScriptBtn" style="flex: 1;">
+            <i class="fa-solid fa-sparkles"></i> Generate Script
+          </button>
+          <button class="btn btn-ghost" id="addSceneBtn">
+            <i class="fa-solid fa-plus"></i> Add Scene
+          </button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="editorCard">
+        <h2><i class="fa-solid fa-layer-group"></i> Scenes & Narration</h2>
+        <div style="margin-bottom: 12px;">
+          <label for="titleInput">Video Header Title</label>
+          <input id="titleInput" type="text" placeholder="Short Title" />
+        </div>
+        <div id="scenesContainer"></div>
+        <div class="row-actions">
+          <button class="btn btn-accent" id="renderBtn" style="flex: 1;">
+            <i class="fa-solid fa-clapperboard"></i> Render 9:16 MP4
+          </button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="activeRenderCard">
+        <h2><i class="fa-solid fa-spinner fa-spin"></i> Rendering Video</h2>
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
+          <span id="renderStage">Queued...</span>
+          <span id="renderPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="renderFill"></div></div>
+      </div>
+    </section>
+
+    <!-- LIBRARY TAB -->
+    <section id="tab-library" class="hidden">
+      <div class="card">
+        <h2><i class="fa-solid fa-photo-film"></i> Rendered Shorts</h2>
+        <div id="jobsList"><p style="color:var(--muted); font-size:13px;">Loading...</p></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2><i class="fa-solid fa-key"></i> AI Script Provider (Free Tier)</h2>
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label for="aiProviderSelect">Active Provider</label>
+            <select id="aiProviderSelect">
+              <option value="gemini">Google Gemini (Free API Key)</option>
+              <option value="groq">Groq Llama 3.3 (Free API Key)</option>
+            </select>
+          </div>
+          <div>
+            <label for="concurrencyInput">Render Concurrency (ARM64 Safe: 2)</label>
+            <input id="concurrencyInput" type="number" min="1" max="4" value="2" />
+          </div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label for="geminiKeyInput">Gemini API Key <span id="geminiKeyHint"></span></label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza..." />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label for="groqKeyInput">Groq API Key <span id="groqKeyHint"></span></label>
+          <input id="groqKeyInput" type="password" placeholder="gsk_..." />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label for="pinInput">Optional Web UI PIN (leave blank for open)</label>
+          <input id="pinInput" type="password" placeholder="Optional 4-digit PIN" />
+        </div>
+        <button class="btn btn-primary" id="saveSettingsBtn">
+          <i class="fa-solid fa-floppy-disk"></i> Save Settings
+        </button>
+      </div>
+
+      <div class="card">
+        <h2><i class="fa-solid fa-server"></i> VPS Health</h2>
+        <div class="stat-grid" id="healthGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast hidden" id="toastBox"></div>
+
+  <script>
+    const state = {
+      scenes: [],
+      pollTimer: null,
+      pin: localStorage.getItem('lumio_studio_pin') || '',
+    };
+
+    function notify(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (state.pin) headers['x-studio-pin'] = state.pin;
+      const r = await fetch(url, { ...opts, headers });
+      const data = await r.json().catch(() => ({}));
+      if (r.status === 401) {
+        const entered = prompt('Enter Studio PIN:');
+        if (entered !== null) {
+          state.pin = entered.trim();
+          localStorage.setItem('lumio_studio_pin', state.pin);
+          return api(url, opts);
+        }
+      }
+      if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+      return data;
+    }
+
+    // Tab navigation
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        ['create', 'library', 'settings'].forEach((t) => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+        });
+        if (target === 'library') loadJobs();
+        if (target === 'settings') { loadSettingsUI(); loadHealth(); }
+      });
+    });
+
+    function renderScenesEditor() {
+      const card = document.getElementById('editorCard');
+      const box = document.getElementById('scenesContainer');
+      card.classList.toggle('hidden', state.scenes.length === 0);
+      box.innerHTML = '';
+      state.scenes.forEach((scene, idx) => {
+        const div = document.createElement('div');
+        div.className = 'scene-item';
+        div.innerHTML = `
+          <div class="scene-head">
+            <span>SCENE ${idx + 1}</span>
+            <button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" data-del="${idx}">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div style="margin-bottom:8px;">
+            <input type="text" data-field="heading" data-idx="${idx}" value="${escapeAttr(scene.heading || '')}" placeholder="Scene Heading" />
+          </div>
+          <div>
+            <textarea style="min-height:64px;" data-field="caption" data-idx="${idx}" placeholder="Spoken voiceover line">${escapeHtml(scene.caption || '')}</textarea>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+
+      box.querySelectorAll('[data-del]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.scenes.splice(Number(b.dataset.del), 1);
+          renderScenesEditor();
+        });
+      });
+
+      box.querySelectorAll('[data-field]').forEach((el) => {
+        el.addEventListener('input', () => {
+          const i = Number(el.dataset.idx);
+          state.scenes[i][el.dataset.field] = el.value;
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('addSceneBtn').addEventListener('click', () => {
+      state.scenes.push({ heading: 'New Scene', caption: '', mood: 'energetic' });
+      renderScenesEditor();
+    });
+
+    document.getElementById('genScriptBtn').addEventListener('click', async () => {
+      const promptVal = document.getElementById('promptInput').value.trim();
+      if (!promptVal) return notify('Enter a topic or story idea first');
+      const btn = document.getElementById('genScriptBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+      try {
+        const res = await api('/api/generate-script', {
+          method: 'POST',
+          body: JSON.stringify({
+            prompt: promptVal,
+            language: document.getElementById('langSelect').value,
+            sceneCount: 4,
+          }),
+        });
+        document.getElementById('titleInput').value = res.title || promptVal.slice(0, 32);
+        state.scenes = Array.isArray(res.scenes) ? res.scenes : [];
+        renderScenesEditor();
+        notify(`Script ready (${res.source || 'AI'})`);
+      } catch (err) {
+        notify(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Generate Script';
+      }
+    });
+
+    document.getElementById('renderBtn').addEventListener('click', async () => {
+      if (state.scenes.length === 0) return notify('Add at least one scene');
+      const btn = document.getElementById('renderBtn');
+      btn.disabled = true;
+      try {
+        const res = await api('/api/render', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('titleInput').value.trim() || 'Lumio Short',
+            theme: document.getElementById('themeSelect').value,
+            voice: document.getElementById('voiceSelect').value,
+            scenes: state.scenes,
+          }),
+        });
+        notify('Render started on ARM64 VPS');
+        trackRender(res.job.id);
+      } catch (err) {
+        notify(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function trackRender(jobId) {
+      const card = document.getElementById('activeRenderCard');
+      card.classList.remove('hidden');
+      clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(async () => {
+        try {
+          const { job } = await api('/api/jobs/' + encodeURIComponent(jobId));
+          document.getElementById('renderStage').textContent = `Stage: ${job.status.toUpperCase()}`;
+          document.getElementById('renderPct').textContent = `${job.progress || 0}%`;
+          document.getElementById('renderFill').style.width = `${job.progress || 0}%`;
+          if (job.status === 'done') {
+            clearInterval(state.pollTimer);
+            card.classList.add('hidden');
+            notify('Video rendered successfully');
+            document.querySelector('[data-tab="library"]').click();
+          } else if (job.status === 'error') {
+            clearInterval(state.pollTimer);
+            card.classList.add('hidden');
+            notify('Render error: ' + (job.error || 'unknown'));
+          }
+        } catch {}
+      }, 1500);
+    }
+
+    async function loadJobs() {
+      const list = document.getElementById('jobsList');
+      try {
+        const { jobs } = await api('/api/jobs');
+        if (!jobs || jobs.length === 0) {
+          list.innerHTML = '<p style="color:var(--muted); font-size:13px;">No rendered shorts yet.</p>';
+          return;
+        }
+        list.innerHTML = '';
+        jobs.forEach((job) => {
+          const badgeClass = job.status === 'done' ? 'done' : job.status === 'error' ? 'error' : 'running';
+          const card = document.createElement('div');
+          card.className = 'job-card';
+          card.innerHTML = `
+            <div class="job-top">
+              <div>
+                <strong>${escapeHtml(job.title)}</strong>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                  ${job.theme} &middot; ${job.sizeMB ? job.sizeMB + ' MB' : job.progress + '%'}
+                </div>
+              </div>
+              <span class="badge ${badgeClass}">${escapeHtml(job.status)}</span>
+            </div>
+            ${job.error ? `<div style="color:#fda4af; font-size:12px; margin-bottom:8px;">${escapeHtml(job.error)}</div>` : ''}
+            ${job.videoUrl ? `<video controls playsinline preload="metadata" src="${job.videoUrl}"></video>` : ''}
+            <div class="row-actions">
+              ${job.videoUrl ? `<a class="btn btn-primary" href="${job.videoUrl}" download="${job.id}.mp4" style="text-decoration:none;"><i class="fa-solid fa-download"></i> Download MP4</a>` : ''}
+              <button class="btn btn-danger" data-del-job="${job.id}"><i class="fa-solid fa-trash"></i> Delete</button>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+        list.querySelectorAll('[data-del-job]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            await api('/api/jobs/' + encodeURIComponent(b.dataset.delJob), { method: 'DELETE' });
+            notify('Deleted');
+            loadJobs();
+          });
+        });
+      } catch (err) {
+        list.innerHTML = `<p style="color:#fda4af;">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function loadSettingsUI() {
+      try {
+        const s = await api('/api/settings');
+        document.getElementById('aiProviderSelect').value = s.aiProvider || 'gemini';
+        document.getElementById('concurrencyInput').value = s.renderConcurrency || 2;
+        document.getElementById('geminiKeyHint').textContent = s.hasGeminiKey ? '(Saved)' : '(Not set)';
+        document.getElementById('groqKeyHint').textContent = s.hasGroqKey ? '(Saved)' : '(Not set)';
+      } catch {}
+    }
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      try {
+        const payload = {
+          aiProvider: document.getElementById('aiProviderSelect').value,
+          renderConcurrency: Number(document.getElementById('concurrencyInput').value) || 2,
+          geminiApiKey: document.getElementById('geminiKeyInput').value.trim(),
+          groqApiKey: document.getElementById('groqKeyInput').value.trim(),
+        };
+        const pinVal = document.getElementById('pinInput').value.trim();
+        if (pinVal) {
+          payload.studioPin = pinVal;
+          state.pin = pinVal;
+          localStorage.setItem('lumio_studio_pin', pinVal);
+        }
+        await api('/api/settings', { method: 'POST', body: JSON.stringify(payload) });
+        document.getElementById('geminiKeyInput').value = '';
+        document.getElementById('groqKeyInput').value = '';
+        notify('Settings saved');
+        loadSettingsUI();
+        loadHealth();
+      } catch (err) {
+        notify(err.message);
+      }
+    });
+
+    async function loadHealth() {
+      try {
+        const h = await api('/api/health');
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        dot.classList.toggle('busy', Boolean(h.activeRender));
+        txt.textContent = h.activeRender ? 'Rendering...' : `Ready (${h.memory.freeMB} MB free)`;
+
+        const grid = document.getElementById('healthGrid');
+        grid.innerHTML = `
+          <div class="stat-box"><small>CPU / Arch</small><strong>${h.cpus} cores (${h.arch})</strong></div>
+          <div class="stat-box"><small>Free RAM</small><strong>${h.memory.freeMB} / ${h.memory.totalMB} MB</strong></div>
+          <div class="stat-box"><small>FFmpeg / Edge-TTS</small><strong>${h.tools.ffmpeg ? 'OK' : 'Missing'} / ${h.tools.edgeTts ? 'OK' : 'Missing'}</strong></div>
+          <div class="stat-box"><small>AI Key</small><strong>${h.aiConfigured ? 'Connected' : 'Fallback Template'}</strong></div>
+        `;
+      } catch {
+        document.getElementById('statusText').textContent = 'Offline';
+      }
+    }
+
+    loadHealth();
+    setInterval(loadHealth, 12000);
+  </script>
+</body>
+</html>
